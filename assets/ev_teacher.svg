@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#fff4e0"/>
+      <stop offset="100%" stop-color="#ffb8a8"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="32" fill="url(#bg)"/>
+  <!-- 放射ライン -->
+  <g stroke="#ffffff" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round">
+    <line x1="128" y1="16" x2="128" y2="42"/>
+    <line x1="210" y1="48" x2="190" y2="68"/>
+    <line x1="240" y1="128" x2="214" y2="128"/>
+    <line x1="46" y1="48" x2="66" y2="68"/>
+    <line x1="16" y1="128" x2="42" y2="128"/>
+  </g>
+  <!-- 教室の木製ドア -->
+  <rect x="20" y="54" width="76" height="186" rx="8" fill="#c89a62" stroke="#6d4520" stroke-width="6"/>
+  <rect x="34" y="72" width="48" height="68" rx="6" fill="#bfe3f2" stroke="#6d4520" stroke-width="5"/>
+  <!-- 先生のからだ -->
+  <path d="M90 236 C90 174 176 174 176 236 Z" fill="#5b84c4" stroke="#3b2a1a" stroke-width="6"/>
+  <path d="M120 180 L133 212 L146 180 Z" fill="#ffffff" stroke="#3b2a1a" stroke-width="4"/>
+  <!-- 先生の顔 -->
+  <circle cx="134" cy="134" r="44" fill="#fbe0c4" stroke="#3b2a1a" stroke-width="6"/>
+  <!-- 髪 -->
+  <path d="M90 128 C90 82 178 82 178 128 C164 110 112 108 90 128 Z" fill="#3a281d" stroke="#3b2a1a" stroke-width="6"/>
+  <!-- めがね＆目 -->
+  <circle cx="118" cy="134" r="14" fill="#eef7ff" stroke="#3b2a1a" stroke-width="5"/>
+  <circle cx="152" cy="134" r="14" fill="#eef7ff" stroke="#3b2a1a" stroke-width="5"/>
+  <line x1="132" y1="134" x2="138" y2="134" stroke="#3b2a1a" stroke-width="5"/>
+  <circle cx="120" cy="134" r="5" fill="#2b211b"/>
+  <circle cx="154" cy="134" r="5" fill="#2b211b"/>
+  <!-- ほっぺ＆笑顔 -->
+  <ellipse cx="104" cy="148" rx="7" ry="4" fill="#ff9aa2"/>
+  <ellipse cx="164" cy="148" rx="7" ry="4" fill="#ff9aa2"/>
+  <path d="M124 154 Q134 164 144 154" fill="none" stroke="#8a3b3b" stroke-width="5" stroke-linecap="round"/>
+  <!-- 指を立てる手 -->
+  <circle cx="186" cy="176" r="16" fill="#fbe0c4" stroke="#3b2a1a" stroke-width="5"/>
+  <rect x="180" y="136" width="12" height="34" rx="6" fill="#fbe0c4" stroke="#3b2a1a" stroke-width="5"/>
+  <!-- コミカルな「！」マーク吹き出し -->
+  <circle cx="204" cy="72" r="34" fill="#ffe066" stroke="#e2483d" stroke-width="7"/>
+  <rect x="198" y="49" width="12" height="28" rx="6" fill="#e2483d"/>
+  <circle cx="204" cy="90" r="7" fill="#e2483d"/>
+</svg>

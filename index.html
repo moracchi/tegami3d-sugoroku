@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>てがみがかり 3D すごろく 〜2ねん1くみから ポストまで！〜</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D 校舎ワールド描画キャンバス -->
+  <canvas id="cv3d"></canvas>
+  <!-- 3D空間上のプレイヤー名札オーバーレイ -->
+  <div id="overlay3d"></div>
+  <!-- 画面フラッシュ＆周辺暗転 -->
+  <div id="vig"></div>
+  <div id="flash"></div>
+
+  <!-- ========== プレイ中 HUD ========== -->
+  <div id="hud">
+    <!-- 左上：プレイヤー一覧カード -->
+    <div id="playerHud" class="player-hud"></div>
+
+    <!-- 上部中央：現在地＆目的ガイド -->
+    <div id="topBanner" class="top-banner">
+      <div class="tb-phase" id="tbPhase">📮 ポストへ むかおう！</div>
+      <div class="tb-room" id="tbRoom">🏫 2ねん1くみ</div>
+    </div>
+
+    <!-- 右上：コントロールボタン群 -->
+    <div class="top-tools">
+      <button class="tool-btn" id="btnCam" title="カメラしてんを きりかえ">📷 してん</button>
+      <button class="tool-btn" id="btnBigMap" title="マップを おおきく みる">🗺️ マップ</button>
+      <button class="tool-btn" id="btnPause" title="メニュー">⚙️ メニュー</button>
+    </div>
+
+    <!-- 右側：常時表示の俯瞰（ふかん）校舎ミニマップ -->
+    <div id="minimapPanel" class="minimap-panel" title="タップで おおきく みる">
+      <div class="mm-head">
+        <span>🏫 こうしゃマップ</span>
+        <span class="mm-zoom">🔍</span>
+      </div>
+      <div class="mm-canvas-wrap">
+        <canvas id="miniMapCanvas"></canvas>
+      </div>
+      <div class="mm-foot">
+        <span class="mm-tag go">↓いき</span>
+        <span class="mm-tag ret">↑かえり</span>
+      </div>
+    </div>
+
+    <!-- 画面中央：ガチャ星・巨大ポップ演出・ターンバナー -->
+    <div id="gachaStars" class="gacha-stars"></div>
+    <div id="bigPop" class="big-pop"></div>
+
+    <div id="turnSplash" class="turn-splash">
+      <img id="tsImg" class="ts-img" src="assets/char_ken.jpg" alt="">
+      <div class="ts-body">
+        <div class="ts-kicker" id="tsKicker">つぎの ばん！</div>
+        <div class="ts-name" id="tsName">けんちゃんの ばん！</div>
+        <div class="ts-sub" id="tsSub">📮 ポストまで あと 24マス</div>
+      </div>
+    </div>
+
+    <!-- 下部中央：アクションドック（サイコロ・アイテム・ミニチャレンジ） -->
+    <div id="actionDock" class="action-dock">
+      <!-- おたすけアイテムバー -->
+      <div id="itemBar" class="item-bar"></div>
+
+      <!-- ぴったりサイコロ選択パネル -->
+      <div id="exactPicker" class="exact-picker">
+        <div class="ep-title">🎯 すきな めを えらぼう！</div>
+        <div class="ep-nums" id="epNums"></div>
+        <button class="ep-cancel" id="btnExactCancel">やめる</button>
+      </div>
+
+      <!-- メインサイコロボタンエリア -->
+      <div id="rollArea" class="roll-area">
+        <div id="activeBuffBadge" class="buff-badge"></div>
+        <button id="btnRoll" class="btn-dice">
+          <span class="dice-ico">🎲</span>
+          <span class="dice-txt">サイコロを ふる！</span>
+        </button>
+        <div class="roll-hint" id="rollHint">クリック または スペースキーで ころがそう！</div>
+      </div>
+
+      <!-- ギミック用ミニチャレンジ操作エリア -->
+      <div id="miniGameBox" class="minigame-box">
+        <div class="mg-title" id="mgTitle">🔔 すずのま チャレンジ！</div>
+        <div class="mg-desc" id="mgDesc">ボタンを タイミングよく タップ！</div>
+        <div class="mg-meter-wrap" id="mgMeterWrap">
+          <div class="mg-zone" id="mgZone"></div>
+          <div class="mg-cursor" id="mgCursor"></div>
+        </div>
+        <div class="mg-status" id="mgStatus"></div>
+        <button id="btnMiniAction" class="btn-mini">👆 タップ！</button>
+      </div>
+
+      <!-- ポスト開封タップボタン -->
+      <div id="postTapBox" class="post-tap-box">
+        <button id="btnPostTap" class="btn-post-tap">
+          <span>📮 タップして ポストを あける！</span>
+          <span id="postTapDots" class="post-dots">○○○</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== イベントカットインモーダル ========== -->
+  <div id="eventModal" class="ev-modal">
+    <div class="ev-card" id="evCard">
+      <div class="ev-badge" id="evBadge">⭐ スターマス</div>
+      <div class="ev-img-wrap" id="evImgWrap">
+        <img id="evImg" src="" alt="">
+      </div>
+      <h3 class="ev-title" id="evTitle">イベント発生！</h3>
+      <p class="ev-text" id="evText"></p>
+      <div class="ev-effect" id="evEffect"></div>
+      <button id="btnEvOk" class="btn-pop">わかった！ ▶</button>
+    </div>
+  </div>
+
+  <!-- ========== タイトル画面 ========== -->
+  <div id="screenTitle" class="overlay on">
+    <div class="board title-board">
+      <div class="kicker">🏫 けんちゃんの 学校で みんなで だいぼうけん！</div>
+      <h1 class="game-logo">てがみがかり <span class="badge-3d">3D</span> <span class="badge-sugo">すごろく</span></h1>
+      <div class="hero-frame">
+        <img src="assets/hero_banner.jpg" alt="てがみがかり 3D すごろく">
+      </div>
+      <p class="lead">
+        <b>2ねん1くみ</b>から サイコロを ふって <b>しょくいんしつの ポスト</b>へ！<br>
+        てがみを ゲットして <b>2ねん1くみ</b>まで もどれば ゴール！
+      </p>
+      <div class="btn-row">
+        <button id="btnToSetup" class="btn-main big">🎲 ゲームを はじめる！</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnHow" class="btn-sub">📖 あそびかた</button>
+        <button id="btnToggleBgm" class="btn-toggle">🎵 BGM：オン</button>
+        <button id="btnToggleSfx" class="btn-toggle">🔔 おと：オン</button>
+        <button id="btnToggleVoice" class="btn-toggle">🗣️ こえ：オン</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== メンバー・キャラ選択画面 ========== -->
+  <div id="screenSetup" class="overlay">
+    <div class="board setup-board">
+      <h2>🎮 メンバーと キャラを えらぼう！</h2>
+      <p class="setup-sub">さいだい 3にん まで いっしょに あそべるよ！ なまえも じゆうに きめられるよ♪</p>
+
+      <div id="slotList" class="slot-list"></div>
+
+      <div class="rule-row">
+        <label class="rule-chip">
+          <input type="radio" name="goalRule" value="first" checked>
+          <span>🏆 1いが きまったら けっかはっぴょう（サクッと）</span>
+        </label>
+        <label class="rule-chip">
+          <input type="radio" name="goalRule" value="all">
+          <span>🏁 みんな ゴールまで あそぶ</span>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnBackTitle" class="btn-sub">◀ もどる</button>
+        <button id="btnStartGame" class="btn-main big">🏫 しゅっぱつ する！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 拡大俯瞰マップモーダル ========== -->
+  <div id="modalBigMap" class="overlay">
+    <div class="board map-board">
+      <div class="map-board-head">
+        <h2>🗺️ こうしゃ ぜんたいマップ（ふかん図）</h2>
+        <button id="btnCloseBigMap" class="btn-close-x">✕ とじる</button>
+      </div>
+      <div class="big-map-layout">
+        <div class="big-map-canvas-box">
+          <canvas id="bigMapCanvas"></canvas>
+        </div>
+        <div class="big-map-side">
+          <div class="legend-title">✨ ギミックマスの せつめい</div>
+          <div id="mapLegend" class="map-legend"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== あそびかたモーダル ========== -->
+  <div id="modalHow" class="overlay">
+    <div class="board how-board">
+      <h2>📖 あそびかた</h2>
+      <div class="paper how-paper">
+        <p>🎯 <b>もくてき</b>：<b>2ねん1くみ</b>から スタートして、つきあたりの <b>ポスト</b>で てがみを ゲット！ そのまま <b>2ねん1くみ</b>に もどれば ゴールだよ！</p>
+        <p>🎲 <b>サイコロ</b>：じぶんの ばんに サイコロを ころがして、3Dの ろうかを ピョンピョン すすもう！ キャラの <b>ラッキーナンバー</b>が でると スターボーナス！</p>
+        <p>🎒 <b>おたすけアイテム</b>：スターマスや すいそうなどで アイテムを ゲット！ サイコロを ふる まえに つかえるよ（さいだい 2こ）。</p>
+        <p>👋 <b>すれちがい ハイタッチ</b>：ほかの プレイヤーと すれちがったり おなじマスに とまると、ハイタッチで おたがい スター+2！</p>
+        <p>🗺️ <b>ふかんマップ</b>：みぎがわの マップで みんなの いちや ぎみっくが ひとめで わかるよ！ タップすると おおきく みられるよ。</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn-main" data-close>わかった！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ポーズ・設定モーダル ========== -->
+  <div id="modalPause" class="overlay">
+    <div class="board pause-board">
+      <h2>⚙️ ちょっと ひとやすみ</h2>
+      <div class="btn-row">
+        <button id="btnResume" class="btn-main big">▶ つづける</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnPauseBgm" class="btn-toggle">🎵 BGM：オン</button>
+        <button id="btnPauseSfx" class="btn-toggle">🔔 おと：オン</button>
+        <button id="btnPauseVoice" class="btn-toggle">🗣️ こえ：オン</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnPauseRestart" class="btn-sub">🔄 おなじメンバーで もういっかい</button>
+        <button id="btnPauseSetup" class="btn-sub">👥 キャラえらびへ</button>
+        <button id="btnPauseTitle" class="btn-sub">🏠 タイトルへ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ゴール結果・表彰台画面 ========== -->
+  <div id="screenResult" class="overlay">
+    <div class="board result-board">
+      <div class="kicker">🎉 2ねん1くみに てがみが とどいたよ！ 🎉</div>
+      <h2 id="resHeadline">🏆 ゆうしょう はっぴょう！</h2>
+      <div class="res-hero-row">
+        <img class="res-trophy" src="assets/ev_goal_trophy.jpg" alt="ゆうしょう">
+        <div id="resWinnerCard" class="res-winner-card"></div>
+      </div>
+      <div id="resRanking" class="paper res-ranking"></div>
+      <div id="resAwards" class="res-awards"></div>
+      <div class="btn-row">
+        <button id="btnResReplay" class="btn-main big">🎲 もういっかい あそぶ！</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnResSetup" class="btn-sub">👥 キャラを えらびなおす</button>
+        <button id="btnResTitle" class="btn-sub">🏠 タイトルに もどる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js 読み込みエラー時 -->
+  <div id="screenErr" class="overlay">
+    <div class="board">
+      <h2>よみこめなかったよ</h2>
+      <p>インターネットに つないで、もういちど ひらいてね。</p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world3d.js"></script>
+  <script src="js/minimap.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
